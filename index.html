@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coaching Inquiry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold:        #C9A84C;
+      --gold-light:  #E8C96A;
+      --gold-dark:   #9A7A2E;
+      --black:       #0A0A0A;
+      --surface:     #111111;
+      --surface-2:   #1A1A1A;
+      --border:      #2A2A2A;
+      --text:        #F0F0F0;
+      --text-muted:  #888888;
+      --radius:      8px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--text);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── Hero Header ── */
+    .hero {
+      background: linear-gradient(160deg, #0A0A0A 0%, #1a1208 50%, #0A0A0A 100%);
+      border-bottom: 1px solid var(--gold-dark);
+      padding: 56px 24px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(201,168,76,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .hero-ornament span {
+      display: block;
+      height: 1px;
+      width: 60px;
+      background: linear-gradient(90deg, transparent, var(--gold));
+    }
+    .hero-ornament span:last-child {
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+    .hero-ornament svg { color: var(--gold); flex-shrink: 0; }
+    .hero-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 7vw, 48px);
+      font-weight: 700;
+      line-height: 1.15;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--gold-light);
+    }
+    .hero p {
+      max-width: 480px;
+      margin: 0 auto;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 400;
+    }
+
+    /* ── Progress Bar ── */
+    .progress-wrap {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .progress-steps {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+    }
+    .step-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.3s;
+    }
+    .step-dot.active {
+      border-color: var(--gold);
+      background: var(--gold);
+      color: var(--black);
+    }
+    .step-dot.complete {
+      border-color: var(--gold-dark);
+      background: var(--gold-dark);
+      color: #fff;
+    }
+    .step-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .step-label.active { color: var(--gold); }
+    .step-connector {
+      flex: 1;
+      height: 2px;
+      background: var(--border);
+      margin-bottom: 18px;
+      transition: background 0.3s;
+    }
+    .step-connector.filled { background: var(--gold-dark); }
+
+    /* ── Form Wrapper ── */
+    .form-wrap {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+
+    /* ── Sections ── */
+    .form-section {
+      display: none;
+    }
+    .form-section.active {
+      display: block;
+      animation: fadeUp 0.4s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      margin-bottom: 28px;
+    }
+    .section-num {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .section-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .section-header p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, var(--gold-dark), transparent);
+      margin-bottom: 28px;
+    }
+
+    /* ── Fields ── */
+    .field-group {
+      margin-bottom: 20px;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 480px) {
+      .field-row { grid-template-columns: 1fr; gap: 0; }
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 7px;
+    }
+    label .req { color: #C84C4C; margin-left: 2px; }
+    label .opt { color: var(--text-muted); font-weight: 400; text-transform: none; letter-spacing: 0; margin-left: 4px; font-size: 10px; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input::placeholder, textarea::placeholder { color: #444; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold-dark);
+      box-shadow: 0 0 0 3px rgba(201,168,76,0.12);
+    }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23C9A84C' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+      cursor: pointer;
+    }
+    select option { background: #1A1A1A; }
+    textarea { resize: vertical; min-height: 100px; }
+
+    /* ── Radio / Checkbox Cards ── */
+    .card-group {
+      display: grid;
+      gap: 10px;
+    }
+    .card-group.cols-2 { grid-template-columns: 1fr 1fr; }
+    .card-group.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 420px) {
+      .card-group.cols-2,
+      .card-group.cols-3 { grid-template-columns: 1fr; }
+    }
+    .card-option input { display: none; }
+    .card-option label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-2);
+      cursor: pointer;
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-align: center;
+      transition: all 0.2s;
+      line-height: 1.3;
+    }
+    .card-option label .card-icon { font-size: 20px; }
+    .card-option input:checked + label {
+      border-color: var(--gold);
+      background: rgba(201,168,76,0.08);
+      color: var(--gold-light);
+    }
+    .card-option label:hover { border-color: var(--gold-dark); color: var(--text); }
+
+    /* ── Checkboxes (multi) ── */
+    .check-list { display: grid; gap: 8px; }
+    .check-item { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .check-item input[type="checkbox"] { display: none; }
+    .check-box {
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      background: var(--surface-2);
+    }
+    .check-item input:checked ~ .check-box {
+      background: var(--gold);
+      border-color: var(--gold);
+    }
+    .check-item input:checked ~ .check-box::after {
+      content: '';
+      display: block;
+      width: 5px;
+      height: 9px;
+      border: 2px solid #000;
+      border-top: none;
+      border-left: none;
+      transform: rotate(45deg) translate(-1px, -1px);
+    }
+    .check-item .check-text { font-size: 13px; color: var(--text-muted); }
+    .check-item:hover .check-text { color: var(--text); }
+
+    /* ── Range Slider ── */
+    .slider-wrap { padding-top: 4px; }
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+    input[type="range"] {
+      width: 100%;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--gold) var(--pct, 0%), var(--border) var(--pct, 0%));
+      outline: none;
+      padding: 0;
+      border: none;
+      box-shadow: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--gold);
+      cursor: pointer;
+      border: 3px solid var(--black);
+      box-shadow: 0 0 0 1px var(--gold-dark);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--gold);
+      cursor: pointer;
+      border: 3px solid var(--black);
+    }
+
+    /* ── Buttons ── */
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 36px;
+      align-items: center;
+    }
+    .btn {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: none;
+      border-radius: var(--radius);
+      padding: 14px 28px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 50%, var(--gold) 100%);
+      background-size: 200% 100%;
+      color: #000;
+      flex: 1;
+    }
+    .btn-primary:hover {
+      background-position: right center;
+      box-shadow: 0 4px 20px rgba(201,168,76,0.35);
+    }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .btn-secondary:hover { border-color: var(--gold-dark); color: var(--text); }
+
+    /* ── Validation ── */
+    .field-error {
+      font-size: 11px;
+      color: #C84C4C;
+      margin-top: 5px;
+      display: none;
+    }
+    .field-group.has-error input,
+    .field-group.has-error select,
+    .field-group.has-error textarea {
+      border-color: #C84C4C;
+    }
+    .field-group.has-error .field-error { display: block; }
+
+    /* ── Success State ── */
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: 60px 24px;
+      animation: fadeUp 0.5s ease;
+    }
+    .success-screen.show { display: block; }
+    .success-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      background: rgba(201,168,76,0.08);
+    }
+    .success-icon svg { color: var(--gold); }
+    .success-screen h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+    .success-screen p { color: var(--text-muted); max-width: 400px; margin: 0 auto; font-size: 14px; }
+
+    /* ── Footer ── */
+    .form-footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 11px;
+      color: #444;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Hero ── -->
+<div class="hero">
+  <div class="hero-ornament">
+    <span></span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    <span></span>
+  </div>
+  <p class="hero-eyebrow">NPC &amp; Transformation Coaching</p>
+  <h1>Start Your <em>Transformation</em></h1>
+  <p>Complete the form below and I'll reach out within 24–48 hours to discuss your goals and how we can work together.</p>
+</div>
+
+<!-- ── Progress ── -->
+<div class="progress-wrap">
+  <div class="progress-steps">
+    <div class="step-item">
+      <div class="step-dot active" id="dot-1">1</div>
+      <div class="step-label active" id="lbl-1">Personal</div>
+    </div>
+    <div class="step-connector" id="con-1"></div>
+    <div class="step-item">
+      <div class="step-dot" id="dot-2">2</div>
+      <div class="step-label" id="lbl-2">Coaching</div>
+    </div>
+    <div class="step-connector" id="con-2"></div>
+    <div class="step-item">
+      <div class="step-dot" id="dot-3">3</div>
+      <div class="step-label" id="lbl-3">Experience</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Main Form ── -->
+<div class="form-wrap">
+  <form id="inquiry-form" novalidate>
+
+    <!-- ════════ SECTION 1: Personal Info ════════ -->
+    <div class="form-section active" id="section-1">
+      <div class="section-header">
+        <div class="section-num">Step 01 of 03</div>
+        <h2>Personal Information</h2>
+        <p>Let's start with the basics so I know who I'm talking to.</p>
+      </div>
+      <div class="section-divider"></div>
+
+      <div class="field-row">
+        <div class="field-group" id="fg-first">
+          <label for="first-name">First Name <span class="req">*</span></label>
+          <input type="text" id="first-name" name="first_name" placeholder="Jane" />
+          <div class="field-error">Please enter your first name.</div>
+        </div>
+        <div class="field-group" id="fg-last">
+          <label for="last-name">Last Name <span class="req">*</span></label>
+          <input type="text" id="last-name" name="last_name" placeholder="Smith" />
+          <div class="field-error">Please enter your last name.</div>
+        </div>
+      </div>
+
+      <div class="field-group" id="fg-email">
+        <label for="email">Email Address <span class="req">*</span></label>
+        <input type="email" id="email" name="email" placeholder="jane@example.com" />
+        <div class="field-error">Please enter a valid email address.</div>
+      </div>
+
+      <div class="field-group" id="fg-phone">
+        <label for="phone">Phone Number <span class="opt">(optional)</span></label>
+        <input type="tel" id="phone" name="phone" placeholder="(555) 000-0000" />
+      </div>
+
+      <div class="field-row">
+        <div class="field-group" id="fg-age">
+          <label for="age">Age <span class="req">*</span></label>
+          <input type="number" id="age" name="age" placeholder="25" min="16" max="99" />
+          <div class="field-error">Please enter a valid age.</div>
+        </div>
+        <div class="field-group">
+          <label for="gender">Gender <span class="opt">(optional)</span></label>
+          <select id="gender" name="gender">
+            <option value="">Prefer not to say</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Non-binary</option>
+            <option>Prefer to self-describe</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label for="city">City <span class="opt">(optional)</span></label>
+          <input type="text" id="city" name="city" placeholder="Los Angeles" />
+        </div>
+        <div class="field-group">
+          <label for="state">State / Province <span class="opt">(optional)</span></label>
+          <input type="text" id="state" name="state" placeholder="CA" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="instagram">Instagram Handle <span class="opt">(optional)</span></label>
+        <input type="text" id="instagram" name="instagram" placeholder="@yourusername" />
+      </div>
+
+      <div class="field-group" id="fg-referral">
+        <label for="referral">How did you find me? <span class="req">*</span></label>
+        <select id="referral" name="referral">
+          <option value="">Select one…</option>
+          <option>Instagram</option>
+          <option>TikTok</option>
+          <option>Referral from a friend or client</option>
+          <option>Google Search</option>
+          <option>NPC / competition event</option>
+          <option>Other</option>
+        </select>
+        <div class="field-error">Please let me know how you found me.</div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="nextSection(1)">Continue &rarr;</button>
+      </div>
+    </div>
+
+    <!-- ════════ SECTION 2: Coaching Desired ════════ -->
+    <div class="form-section" id="section-2">
+      <div class="section-header">
+        <div class="section-num">Step 02 of 03</div>
+        <h2>Coaching Desired</h2>
+        <p>Tell me what you're looking for so I can tailor the right program for you.</p>
+      </div>
+      <div class="section-divider"></div>
+
+      <div class="field-group" id="fg-coaching-type">
+        <label>Type of Coaching <span class="req">*</span></label>
+        <div class="card-group cols-2" style="margin-top:4px">
+          <div class="card-option">
+            <input type="radio" id="ct-npc" name="coaching_type" value="NPC Competition Prep" />
+            <label for="ct-npc"><span class="card-icon">🏆</span>NPC Competition Prep</label>
+          </div>
+          <div class="card-option">
+            <input type="radio" id="ct-transform" name="coaching_type" value="Body Transformation" />
+            <label for="ct-transform"><span class="card-icon">🔥</span>Body Transformation</label>
+          </div>
+          <div class="card-option">
+            <input type="radio" id="ct-recomp" name="coaching_type" value="Body Recomposition" />
+            <label for="ct-recomp"><span class="card-icon">⚖️</span>Body Recomposition</label>
+          </div>
+          <div class="card-option">
+            <input type="radio" id="ct-muscle" name="coaching_type" value="Muscle Building" />
+            <label for="ct-muscle"><span class="card-icon">💪</span>Muscle Building</label>
+          </div>
+          <div class="card-option">
+            <input type="radio" id="ct-fat" name="coaching_type" value="Fat Loss" />
+            <label for="ct-fat"><span class="card-icon">📉</span>Fat Loss</label>
+          </div>
+          <div class="card-option">
+            <input type="radio" id="ct-general" name="coaching_type" value="General Fitness & Lifestyle" />
+            <label for="ct-general"><span class="card-icon">🌱</span>General Fitness &amp; Lifestyle</label>
+          </div>
+        </div>
+        <div class="field-error" id="ct-error" style="display:none">Please select a coaching type.</div>
+      </div>
+
+      <div class="field-group">
+        <label>Services Interested In <span class="opt">(select all that apply)</span></label>
+        <div class="check-list" style="margin-top:4px">
+          <label class="check-item">
+            <input type="checkbox" name="services" value="Custom Training Program" />
+            <div class="check-box"></div>
+            <span class="check-text">Custom Training Program</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" name="services" value="Nutrition & Meal Planning" />
+            <div class="check-box"></div>
+            <span class="check-text">Nutrition &amp; Meal Planning</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" name="services" value="Peak Week / Contest Prep" />
+            <div class="check-box"></div>
+            <span class="check-text">Peak Week / Contest Prep</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" name="services" value="Posing Coaching" />
+            <div class="check-box"></div>
+            <span class="check-text">Posing Coaching</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" name="services" value="Check-in & Accountability" />
+            <div class="check-box"></div>
+            <span class="check-text">Weekly Check-ins &amp; Accountability</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" name="services" value="Online Coaching (Full Package)" />
+            <div class="check-box"></div>
+            <span class="check-text">Online Coaching (Full Package)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field-group" id="fg-goal">
+        <label for="goal">Primary Goal <span class="req">*</span></label>
+        <textarea id="goal" name="goal" placeholder="Describe your #1 goal — e.g. 'I want to compete in my first NPC bikini show this fall' or 'I want to lose 30 lbs and feel confident again.'"></textarea>
+        <div class="field-error">Please describe your primary goal.</div>
+      </div>
+
+      <div class="field-group">
+        <label for="show">Target Show / Event <span class="opt">(if applicable)</span></label>
+        <input type="text" id="show" name="target_show" placeholder="e.g. NPC Southern States — October 2025" />
+      </div>
+
+      <div class="field-group" id="fg-timeline">
+        <label for="timeline">Desired Start Timeline <span class="req">*</span></label>
+        <select id="timeline" name="timeline">
+          <option value="">Select one…</option>
+          <option>ASAP — I'm ready now</option>
+          <option>Within the next 2 weeks</option>
+          <option>Within the next month</option>
+          <option>1–3 months from now</option>
+          <option>Just exploring for now</option>
+        </select>
+        <div class="field-error">Please select a timeline.</div>
+      </div>
+
+      <div class="field-group" id="fg-budget">
+        <label for="budget">Monthly Budget Range <span class="req">*</span></label>
+        <select id="budget" name="budget">
+          <option value="">Select one…</option>
+          <option>Under $150/mo</option>
+          <option>$150 – $250/mo</option>
+          <option>$250 – $400/mo</option>
+          <option>$400 – $600/mo</option>
+          <option>$600+/mo</option>
+          <option>I'm flexible — let's talk options</option>
+        </select>
+        <div class="field-error">Please select a budget range.</div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" onclick="prevSection(2)">&larr; Back</button>
+        <button type="button" class="btn btn-primary" onclick="nextSection(2)">Continue &rarr;</button>
+      </div>
+    </div>
+
+    <!-- ════════ SECTION 3: Experience ════════ -->
+    <div class="form-section" id="section-3">
+      <div class="section-header">
+        <div class="section-num">Step 03 of 03</div>
+        <h2>Level of Experience</h2>
+        <p>Help me understand where you're starting from so I can build the right plan.</p>
+      </div>
+      <div class="section-divider"></div>
+
+      <div class="field-group" id="fg-exp-level">
+        <label>Training Experience Level <span class="req">*</span></label>
+        <div class="card-group cols-2" style="margin-top:4px">
+          <div class="card-option">
+            <input type="radio" id="el-beg" name="experience_level" value="Beginner" />
+            <label for="el-beg"><span class="card-icon">🌱</span>Beginner<br/><small style="font-size:10px;opacity:.6">0 – 1 year</small></label>
+          </div>
+          <div class="card-option">
+            <input type="radio" id="el-int" name="experience_level" value="Intermediate" />
+            <label for="el-int"><span class="card-icon">📈</span>Intermediate<br/><small style="font-size:10px;opacity:.6">1 – 3 years</small></label>
+          </div>
+          <div class="card-option">
+            <input type="radio" id="el-adv" name="experience_level" value="Advanced" />
+            <label for="el-adv"><span class="card-icon">🔱</span>Advanced<br/><small style="font-size:10px;opacity:.6">3+ years</small></label>
+          </div>
+          <div class="card-option">
+            <input type="radio" id="el-comp" name="experience_level" value="Competitor" />
+            <label for="el-comp"><span class="card-icon">🏅</span>Competitor<br/><small style="font-size:10px;opacity:.6">Stage ready / competing</small></label>
+          </div>
+        </div>
+        <div class="field-error" id="el-error" style="display:none">Please select your experience level.</div>
+      </div>
+
+      <div class="field-group">
+        <label for="training-years">Years Training Consistently</label>
+        <div class="slider-wrap">
+          <input type="range" id="training-years" name="years_training" min="0" max="15" value="2" />
+          <div class="slider-labels">
+            <span>0 yrs</span>
+            <span id="years-display" style="color:var(--gold);font-weight:700">2 years</span>
+            <span>15+ yrs</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group" id="fg-competed">
+        <label>Have you competed in a physique show before? <span class="req">*</span></label>
+        <div class="card-group cols-2" style="margin-top:4px">
+          <div class="card-option">
+            <input type="radio" id="comp-yes" name="competed" value="Yes" />
+            <label for="comp-yes"><span class="card-icon">✅</span>Yes, I've competed</label>
+          </div>
+          <div class="card-option">
+            <input type="radio" id="comp-no" name="competed" value="No" />
+            <label for="comp-no"><span class="card-icon">🆕</span>No, first time</label>
+          </div>
+        </div>
+        <div class="field-error" id="comp-error" style="display:none">Please select an option.</div>
+      </div>
+
+      <div class="field-group" id="comp-details-group" style="display:none">
+        <label for="comp-details">Tell me about your competition history</label>
+        <input type="text" id="comp-details" name="competition_history" placeholder="e.g. 3x NPC bikini competitor, last show 2024 Nationals" />
+      </div>
+
+      <div class="field-group">
+        <label for="training-routine">Current Training Routine <span class="opt">(brief summary)</span></label>
+        <textarea id="training-routine" name="training_routine" placeholder="e.g. 5 days/week, PPL split, 45–60 min sessions. Currently cutting for summer." style="min-height:80px"></textarea>
+      </div>
+
+      <div class="field-group">
+        <label>Current Dietary Approach <span class="opt">(select all that apply)</span></label>
+        <div class="check-list" style="margin-top:4px">
+          <label class="check-item">
+            <input type="checkbox" name="diet" value="Flexible Dieting / IIFYM" />
+            <div class="check-box"></div>
+            <span class="check-text">Flexible Dieting / IIFYM</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" name="diet" value="Clean eating / whole foods" />
+            <div class="check-box"></div>
+            <span class="check-text">Clean eating / whole foods</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" name="diet" value="Keto / low-carb" />
+            <div class="check-box"></div>
+            <span class="check-text">Keto / low-carb</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" name="diet" value="Intermittent fasting" />
+            <div class="check-box"></div>
+            <span class="check-text">Intermittent fasting</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" name="diet" value="No set plan" />
+            <div class="check-box"></div>
+            <span class="check-text">No set plan yet</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="injuries">Injuries or Physical Limitations <span class="opt">(optional)</span></label>
+        <textarea id="injuries" name="injuries" placeholder="Any current or past injuries, surgeries, or conditions I should know about." style="min-height:80px"></textarea>
+      </div>
+
+      <div class="field-group" id="fg-commitment">
+        <label>Days Available to Train Per Week <span class="req">*</span></label>
+        <div class="card-group cols-3" style="margin-top:4px">
+          <div class="card-option">
+            <input type="radio" id="days-3" name="days_per_week" value="3 days" />
+            <label for="days-3">3 days</label>
+          </div>
+          <div class="card-option">
+            <input type="radio" id="days-4" name="days_per_week" value="4 days" />
+            <label for="days-4">4 days</label>
+          </div>
+          <div class="card-option">
+            <input type="radio" id="days-5" name="days_per_week" value="5 days" />
+            <label for="days-5">5 days</label>
+          </div>
+          <div class="card-option">
+            <input type="radio" id="days-6" name="days_per_week" value="6 days" />
+            <label for="days-6">6 days</label>
+          </div>
+          <div class="card-option">
+            <input type="radio" id="days-7" name="days_per_week" value="7 days" />
+            <label for="days-7">7 days</label>
+          </div>
+          <div class="card-option">
+            <input type="radio" id="days-flex" name="days_per_week" value="Flexible" />
+            <label for="days-flex">Flexible</label>
+          </div>
+        </div>
+        <div class="field-error" id="days-error" style="display:none">Please select how many days you can train.</div>
+      </div>
+
+      <div class="field-group">
+        <label for="extra">Anything Else You'd Like Me to Know <span class="opt">(optional)</span></label>
+        <textarea id="extra" name="extra" placeholder="Motivation, questions, specific challenges — anything goes."></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" onclick="prevSection(3)">&larr; Back</button>
+        <button type="submit" class="btn btn-primary">Submit Inquiry ✦</button>
+      </div>
+
+      <p class="form-footer">Your information is kept confidential and will never be shared or sold.</p>
+    </div>
+
+  </form>
+
+  <!-- ════════ Success Screen ════════ -->
+  <div class="success-screen" id="success-screen">
+    <div class="success-icon">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h2>You're In — Let's Get to Work.</h2>
+    <p>Your inquiry was received. I'll review your information and reach out within <strong style="color:var(--gold)">24–48 hours</strong> to schedule a free discovery call.</p>
+  </div>
+</div>
+
+<script>
+  // ── Slider live update ──
+  const slider = document.getElementById('training-years');
+  const display = document.getElementById('years-display');
+  function updateSlider() {
+    const v = parseInt(slider.value);
+    display.textContent = v === 15 ? '15+ years' : v === 1 ? '1 year' : v + ' years';
+    const pct = (v / 15) * 100;
+    slider.style.setProperty('--pct', pct + '%');
+  }
+  slider.addEventListener('input', updateSlider);
+  updateSlider();
+
+  // ── Show/hide competition history ──
+  document.querySelectorAll('[name="competed"]').forEach(r => {
+    r.addEventListener('change', () => {
+      document.getElementById('comp-details-group').style.display =
+        r.value === 'Yes' ? 'block' : 'none';
+    });
+  });
+
+  // ── Progress bar ──
+  function setProgress(step) {
+    [1,2,3].forEach(i => {
+      const dot = document.getElementById('dot-' + i);
+      const lbl = document.getElementById('lbl-' + i);
+      dot.classList.remove('active','complete');
+      lbl.classList.remove('active');
+      if (i < step)  { dot.classList.add('complete'); dot.textContent = '✓'; }
+      if (i === step){ dot.classList.add('active');   dot.textContent = i; lbl.classList.add('active'); }
+      if (i > step)  { dot.textContent = i; }
+    });
+    [1,2].forEach(i => {
+      document.getElementById('con-' + i)
+        .classList.toggle('filled', i < step);
+    });
+  }
+
+  // ── Validation helpers ──
+  function req(id, fgId) {
+    const el = document.getElementById(id);
+    const fg = document.getElementById(fgId);
+    const ok = el.value.trim() !== '';
+    fg.classList.toggle('has-error', !ok);
+    return ok;
+  }
+  function reqEmail(id, fgId) {
+    const el = document.getElementById(id);
+    const fg = document.getElementById(fgId);
+    const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim());
+    fg.classList.toggle('has-error', !ok);
+    return ok;
+  }
+  function reqAge(id, fgId) {
+    const el = document.getElementById(id);
+    const fg = document.getElementById(fgId);
+    const v = parseInt(el.value);
+    const ok = !isNaN(v) && v >= 16 && v <= 99;
+    fg.classList.toggle('has-error', !ok);
+    return ok;
+  }
+  function reqRadio(name, errId) {
+    const ok = !!document.querySelector('[name="' + name + '"]:checked');
+    document.getElementById(errId).style.display = ok ? 'none' : 'block';
+    return ok;
+  }
+  function reqSelect(id, fgId) {
+    return req(id, fgId);
+  }
+
+  // ── Section navigation ──
+  function nextSection(from) {
+    let valid = true;
+    if (from === 1) {
+      valid = req('first-name','fg-first') & req('last-name','fg-last') &
+              reqEmail('email','fg-email') & reqAge('age','fg-age') &
+              reqSelect('referral','fg-referral');
+    } else if (from === 2) {
+      valid = reqRadio('coaching_type','ct-error') &
+              req('goal','fg-goal') &
+              reqSelect('timeline','fg-timeline') &
+              reqSelect('budget','fg-budget');
+    }
+    if (!valid) return;
+    document.getElementById('section-' + from).classList.remove('active');
+    document.getElementById('section-' + (from + 1)).classList.add('active');
+    setProgress(from + 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function prevSection(from) {
+    document.getElementById('section-' + from).classList.remove('active');
+    document.getElementById('section-' + (from - 1)).classList.add('active');
+    setProgress(from - 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── Submit ──
+  document.getElementById('inquiry-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const valid = reqRadio('experience_level','el-error') &
+                  reqRadio('competed','comp-error') &
+                  reqRadio('days_per_week','days-error');
+    if (!valid) return;
+
+    // ── To connect to a backend, replace this block with a fetch() POST ──
+    // Example: await fetch('https://formspree.io/f/YOUR_ID', { method:'POST', body: new FormData(this) })
+    const formEl = document.getElementById('inquiry-form');
+    const successEl = document.getElementById('success-screen');
+    formEl.style.display = 'none';
+    successEl.classList.add('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+</body>
+</html>
